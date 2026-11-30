@@ -1,0 +1,13 @@
+# Merge into <project>/.cargo/config.toml. Do not overwrite an existing file.
+
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld"
+# One array only. Uncomment what you need:
+# rustflags = ["-C", "target-cpu=x86-64-v3", "-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+linker = "rust-lld"
+
+# Personal machine only, and only after `sccache --version` works:
+# [build]
+# rustc-wrapper = "sccache"

@@ -1,0 +1,24 @@
+# Merge into the workspace-root Cargo.toml.
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Dependencies only: slower first build, faster debug runs.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+
+[profile.release-max]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+# Enable only if nothing relies on catch_unwind:
+# panic = "abort"
+
+# Release speed with symbols for crash analysis and profilers.
+[profile.profiling]
+inherits = "release"
+debug = "line-tables-only"
+split-debuginfo = "packed"
