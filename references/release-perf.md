@@ -61,6 +61,7 @@ cargo +stable-x86_64-pc-windows-msvc pgo build
 cargo +stable-x86_64-pc-windows-msvc pgo optimize
 ```
 
+- `cargo pgo info` 若只缺 `llvm-bolt`、`merge-fdata`，會顯示 requirements not satisfied，但不影響 PGO；BOLT 是另一項選用功能。
 - 程式要正常結束才會寫出 `.profraw`；被強制終止或 abort 時可能沒有資料。
 - 訓練負載要像真實使用，否則可能變慢。用另一組負載評估，避免自我驗證。
 - 改程式碼或換 rustc 版本後重新收集。

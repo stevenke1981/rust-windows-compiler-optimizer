@@ -10,6 +10,7 @@
 | config 沒作用、也沒警告 | host 是 gnu，設定寫在 msvc 目標 | 指定 msvc 工具鏈或 `--target` |
 | rustflags 沒作用 | `RUSTFLAGS` 或 `CARGO_ENCODED_RUSTFLAGS` 環境變數取代 | 清除環境變數 |
 | 缺少 Cargo feature `codegen-backend` | 在 stable 使用 Cranelift | 用 nightly 或移除設定 |
+| panic 後以 `0xE06D7363` 結束、`catch_unwind` 無效 | 使用 Cranelift 後端 | 該專案或測試改回 LLVM |
 | `0xC000001D` | CPU 不支援指令 | 降低 `target-cpu` |
 | `0xC0000135` | 缺 DLL（常見為 VC runtime） | 裝 Redistributable 或 `crt-static` |
 | `0xC0000005` 只在最佳化版出現 | 多半是 `unsafe` 未定義行為 | 先查 UB（Miri、sanitizer），不要用降最佳化掩蓋 |

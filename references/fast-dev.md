@@ -59,7 +59,9 @@ cargo +nightly-x86_64-pc-windows-msvc build -Zcodegen-backend
 Remove-Item Env:CARGO_PROFILE_DEV_CODEGEN_BACKEND
 ```
 
-先用環境變數試，有效再寫進設定。寫進 `Cargo.toml` 的 `codegen-backend` 會讓 stable 使用者無法建置。遇到不支援的 SIMD、inline asm 或 panic 行為差異時，改回 LLVM。
+先用環境變數試，有效再寫進設定。寫進 `Cargo.toml` 的 `codegen-backend` 會讓 stable 使用者無法建置。遇到不支援的 SIMD 或 inline asm 時，改回 LLVM。
+
+**panic 限制**（2026-11-30 實測，nightly 1.102.0，x86_64 MSVC）：`catch_unwind` 抓不到 panic，`#[should_panic]` 測試會讓整個測試程序以 `0xE06D7363` 崩潰；同一份程式用 LLVM 正常。test profile 繼承 dev，所以 `cargo test` 也會受影響，跑測試前先移除上述環境變數。新版 nightly 可能改善，以當下實測為準。
 
 ## 6. 磁碟與防毒
 

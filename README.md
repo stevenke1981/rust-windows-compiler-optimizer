@@ -63,7 +63,15 @@ tests/run-tests.ps1           測試
 
 ## 查證
 
-2026-11-30 以 Rust stable MSVC（Cargo 1.100.0）實測連結器、profile、rustflags 優先序與 PGO 探針產生；Cranelift 支援範圍依當日 nightly manifest。未實測：sccache 命中率、Cranelift 建置、完整 PGO 流程、ARM64。
+2026-11-30 以 Rust stable MSVC（Cargo 1.100.0）實測：
+
+- 連結器、profile、rustflags 優先序。
+- sccache 0.20.1：含 `regex` 的小專案，release 乾淨建置由 12.5 秒（無快取）降為 1.1 秒（有快取），各測一次。
+- cargo-pgo 0.3.0：插樁、收集、最佳化流程可完成；未量測執行速度差異。
+- cargo-show-asm 0.2.65：可輸出組合語言。
+- Cranelift（nightly 1.102.0）：可建置與執行，但 `catch_unwind` 與 `#[should_panic]` 會讓程序以 `0xE06D7363` 結束。支援平台依當日 nightly manifest。
+
+未實測：ARM64、大型專案上的效益。
 
 ## 授權
 

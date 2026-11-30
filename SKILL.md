@@ -98,6 +98,6 @@ codegen-units = 1
 - **`rustc-wrapper = "sccache"` 在 sccache 未安裝時會讓所有 cargo 建置失敗**，先裝再寫設定。
 - **`RUSTFLAGS` 環境變數會整個取代設定檔的 `rustflags`**，不會合併。
 - **公開發佈不要用 `target-cpu=native`**，舊 CPU 會 `0xC000001D`（STATUS_ILLEGAL_INSTRUCTION）閃退。`x86-64-v3` 也會排除沒有 AVX2/FMA 的 CPU，須由使用者決定。
-- **Cranelift 只用於 dev 且需 nightly**；Windows 上 rustup 元件只支援 x86_64，ARM64 沒有。
+- **Cranelift 只用於 dev 且需 nightly**；Windows 上 rustup 元件只支援 x86_64，ARM64 沒有。實測 Windows MSVC 下 panic 無法被攔截：`catch_unwind` 與 `#[should_panic]` 會讓程序以 `0xE06D7363` 結束，所以測試改用 LLVM。
 - **不要期待 `strip = "symbols"` 明顯縮小 MSVC exe**：除錯資訊本來就在 `.pdb`。要縮小看 [references/release-perf.md](references/release-perf.md)。
 - **不要自動加 Defender 排除項目**：那是降低防護，供應鏈攻擊的 build script 正好在這些目錄執行。優先建議 Dev Drive；使用者要排除時說明風險，由使用者自行操作。
