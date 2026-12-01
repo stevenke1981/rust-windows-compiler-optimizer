@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rust Windows Compiler Optimizer"
+  short_description: "量測並最佳化 Windows 上的 Rust/Cargo 編譯速度、連結器與發佈組態"
+  default_prompt: "請先檢查此專案的 Windows Rust 編譯環境並量測建置基準，再提供可驗證的加速或發佈最佳化建議。"
+
+policy:
+  allow_implicit_invocation: true

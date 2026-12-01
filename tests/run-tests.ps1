@@ -17,9 +17,10 @@ $savedRustflags = $env:RUSTFLAGS
 try {
     # --- skill format ---
     $md = [System.IO.File]::ReadAllText((Join-Path $root 'SKILL.md'))
-    $fm = [regex]::Match($md, '\A---\r?\nname: (\S+)\r?\ndescription: (.+?)\r?\n---')
+    $fm = [regex]::Match($md, '\A---\r?\nname: (\S+)\r?\ndescription: (.+?)\r?\n[\s\S]*?\r?\n---')
     Check 'frontmatter name matches' ($fm.Groups[1].Value -eq 'rust-windows-compiler-optimizer')
     Check 'description <= 1024 chars' ($fm.Success -and $fm.Groups[2].Value.Length -le 1024)
+    Check 'agents/openai.yaml exists' (Test-Path (Join-Path $root 'agents\openai.yaml'))
     $links = @([regex]::Matches($md, '\]\(((?:references|assets)/[^)]+)\)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
     Check 'SKILL.md links resolve' ($links.Count -ge 5 -and -not ($links | Where-Object { -not (Test-Path (Join-Path $root $_)) }))
     foreach ($s in Get-ChildItem (Join-Path $root 'scripts\*.ps1')) {
@@ -71,7 +72,7 @@ try {
 
     # --- measure-build ---
     $before = (Get-Item "$p\src\main.rs").LastWriteTimeUtc
-    $r = Run 'measure-build.ps1' @('-ProjectPath', $p, '-Toolchain', $tc, '-TouchFile', 'src\main.rs', '-Runs', '2', '-Json')
+    $r = Run 'measure-build.ps1' @('-ProjectPath', $p, '-Package', 'fixture', '-Toolchain', $tc, '-TouchFile', 'src\main.rs', '-Runs', '2', '-Json')
     $j = Read-Json $r.text
     Check 'measure-build reports both medians' ($r.code -eq 0 -and $j -and $j.clean_median -gt 0 -and $j.incremental_median -gt 0)
     Check 'measure-build restores mtime' ((Get-Item "$p\src\main.rs").LastWriteTimeUtc -eq $before)
@@ -85,8 +86,8 @@ try {
     $r = Run 'install.ps1' @('-HomePath', $h, '-DryRun')
     Check 'install dry run writes nothing' ($r.code -eq 0 -and -not (Test-Path $h))
     $r = Run 'install.ps1' @('-HomePath', $h)
-    $three = '.claude\skills', '.codex\skills', '.gemini\config\skills'
-    Check 'install to three agents' ($r.code -eq 0 -and -not ($three | Where-Object { -not (Test-Path "$h\$_\rust-windows-compiler-optimizer\SKILL.md") }))
+    $four = '.claude\skills', '.codex\skills', '.gemini\config\skills', '.agents\skills'
+    Check 'install to four agent directories' ($r.code -eq 0 -and -not ($four | Where-Object { -not (Test-Path "$h\$_\rust-windows-compiler-optimizer\SKILL.md") }))
     $r = Run 'install.ps1' @('-HomePath', $h, '-Agent', 'claude,codex')
     Check 'reinstall makes backups' ($r.code -eq 0 -and @(Get-ChildItem "$h\.agents\skill-backups").Count -eq 2)
     $r = Run 'install.ps1' @('-HomePath', $h, '-Agent', 'nope')
